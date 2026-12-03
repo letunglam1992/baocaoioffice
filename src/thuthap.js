@@ -37,6 +37,7 @@ function laMatCT(ct) {
   return laMat(ct.ten_cap_do_mat);
 }
 const loiPhien = e => /NOT_READY|NOT_LOGGED_IN|phiên|CHUA_DANG_NHAP/i.test(String(e && e.message || e));
+const DOC_DUOC = /\.(pdf|docx?|xlsx)$/i; // đuôi tệp đọc được chữ
 const MAX_THU = 3; // số lượt thử lại tối đa cho một tệp tải lỗi
 /** Lỗi do chính phần mềm (vd bản 0.1.1: «r is not defined») — không tính vào số lần thử, luôn tải lại. */
 const loiPhanMem = t => /is not defined|is not a function|Cannot read prop/i.test(String(t.error || ''));
@@ -143,14 +144,14 @@ async function layChiTiet(o) {
   const me = await io.whoAmI().catch(() => null);
   if (!me) return { ...kq, ok: false, loi: [{ so: '', msg: 'CHUA_DANG_NHAP' }] };
   fs.mkdirSync(o.tamDir, { recursive: true });
-  const ds = ids.map(id => kho.get(id)).filter(v => v && v.nguon && !daXong(kho, v.id)).map(v => ({
+  const ds = ids.map(id => kho.get(id)).filter(v => v && v.nguon && (o.taiLai || !daXong(kho, v.id))).map(v => ({
     id: v.id, chieu: v.chieu, ngay: parseNgay(v.ngayBanHanh) || 0,
     x: { ...v.nguon, so_ky_hieu: v.soKyHieu, trich_yeu: v.trichYeu, ngay_ban_hanh: v.ngayBanHanh, ten_co_quan_ban_hanh: v.coQuan, ten_loai_van_ban: v.loai }
   }));
   return xuLyDs(ds, { ...o, kq, dem, het });
 }
 
-async function xuLyDs(ds, { io, kho, taiKhoan, tamDir, thuMucQuetVanBan, giuTep, gioiHan = {}, kq, dem, het, nenDung = () => false, onTienDo = () => {}, log = () => {} }) {
+async function xuLyDs(ds, { io, kho, taiKhoan, tamDir, thuMucQuetVanBan, giuTep, gioiHan = {}, kq, dem, het, nenDung = () => false, onTienDo = () => {}, log = () => {}, luuTep = null, taiLai = false }) {
   /** Lỗi có phải do mất phiên? TIMEOUT thì hỏi lại trang: còn đăng nhập → chỉ là lỗi của tệp/văn bản này. */
   const matPhien = async e => {
     if (loiPhien(e)) return true;
@@ -190,7 +191,7 @@ async function xuLyDs(ds, { io, kho, taiKhoan, tamDir, thuMucQuetVanBan, giuTep,
           const idx = vb.tep.length;
           // lượt trước đã đọc xong tệp này → giữ nguyên, không tải lại
           const tCu = cu && (cu.tep || []).findIndex(t => t.path === p);
-          if (cu && tCu >= 0 && tepXong(cu.tep[tCu])) {
+          if (!taiLai && cu && tCu >= 0 && tepXong(cu.tep[tCu])) {
             vb.tep.push(cu.tep[tCu]);
             cu.trang.filter(t => t.tep === tCu).forEach(t => vb.trang.push({ ...t, tep: idx }));
             continue;
@@ -203,7 +204,7 @@ async function xuLyDs(ds, { io, kho, taiKhoan, tamDir, thuMucQuetVanBan, giuTep,
           try {
             if (ban && !daDungBan && /\.pdf$/i.test(name) && soNum && name.includes(soNum)) {
               buf = fs.readFileSync(ban); daDungBan = true; tep.nguon = 'quetvanban';
-            } else if (/\.(pdf|docx?|xlsx)$/i.test(name)) {
+            } else if (luuTep || DOC_DUOC.test(name)) { // chế độ tải về: mọi đuôi tệp
               if (het()) { kq.hetGioiHan = true; tep.loiTai = true; tep.thu = thuCu; vb.tep.push(tep); continue; }
               onTienDo({ buoc: 'tep', da: i, tong: ds.length, so: vb.soKyHieu, tep: name, tepThu: ti + 1, tepTong: dsTep.length });
               dem(); buf = await io.downloadFile(p, name, { maxMB: gioiHan.maxMB }); kq.tep++;
@@ -211,9 +212,12 @@ async function xuLyDs(ds, { io, kho, taiKhoan, tamDir, thuMucQuetVanBan, giuTep,
               fs.writeFileSync(tam, buf);
             }
             if (buf) {
-              const r = await readAny(buf, name);
-              tep.method = r.method; tep.canOcr = r.canOcr; if (r.error) tep.error = r.error;
-              r.pages.forEach((text, k) => { if (text && text.trim()) vb.trang.push({ tep: idx, so: k + 1, text }); });
+              if (DOC_DUOC.test(name)) {
+                const r = await readAny(buf, name);
+                tep.method = r.method; tep.canOcr = r.canOcr; if (r.error) tep.error = r.error;
+                r.pages.forEach((text, k) => { if (text && text.trim()) vb.trang.push({ tep: idx, so: k + 1, text }); });
+              } else tep.method = 'none';
+              if (luuTep) luuTep(vb, name, buf);
               if (giuTep && (giuTep.loai || []).includes(vb.loai) && tep.nguon !== 'quetvanban') giuTepGoc(kho.dir, `${safeFileBase(vb.soKyHieu, vb.ngayBanHanh)}-${name}`, buf, giuTep);
               const giay = (Date.now() - t0) / 1000;
               if (giay >= 5) log('info', `${vb.soKyHieu}: tệp ${name} (${Math.round(buf.length / 1024)} KB) mất ${giay.toFixed(0)} giây.`);

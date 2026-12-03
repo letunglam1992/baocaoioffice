@@ -53,3 +53,64 @@ test('tối đa 500 dòng hiển thị, đếm đủ tổng', () => {
   assert.strictEqual(r.tong, 600);
   assert.strictEqual(r.ds.length, 500);
 });
+
+const { taoXlsx } = require('../src/xlsx');
+const { readAny } = require('../src/docread');
+const { taiVe, tenSach } = require('../src/taive');
+
+test('taoXlsx: đọc lại được, giữ ký tự đặc biệt', async () => {
+  const buf = await taoXlsx([['TT', 'Số ký hiệu', 'Trích yếu'], [1, '131/KH-UBND', 'A & B <c>']]);
+  const r = await readAny(buf, 'x.xlsx');
+  assert.match(r.pages[0], /TT \| Số ký hiệu \| Trích yếu/);
+  assert.match(r.pages[0], /1 \| 131\/KH-UBND \| A & B <c>/);
+});
+
+test('tenSach: bỏ ký tự cấm Windows, giới hạn độ dài', () => {
+  assert.strictEqual(tenSach('GPMB: 2026/11'), 'GPMB- 2026-11');
+  assert.strictEqual(tenSach('a'.repeat(300)).length, 100);
+  assert.strictEqual(tenSach('  ...  '), 'van-ban');
+});
+
+function dpGia(kho) {
+  return {
+    async layNoiDung(ids, them) {
+      for (const id of ids) {
+        const v = kho.get(id);
+        if (id === 'den:2') { kho.upsert({ ...v, chuaChiTiet: false, doMat: true }); continue; }
+        const tep = [{ name: 'a.pdf', path: 'p/a', method: 'pdf-text' }, { name: 'to.pdf', path: 'p/to', method: 'none', boQua: 'qua-lon' }];
+        kho.upsert({ ...v, chuaChiTiet: false, tep });
+        them.luuTep(kho.get(id), 'a.pdf', Buffer.from('%PDF ' + id));
+      }
+      return { ok: true };
+    }
+  };
+}
+
+test('taiVe: thư mục theo lần tải và văn bản, danh mục Excel, không ghi đè', async () => {
+  const kho = khoMau();
+  const goc = tmp();
+  const r = await taiVe({ dp: dpGia(kho), kho, ids: ['den:1', 'den:2', 'di:3'], thuMucGoc: goc, tenLan: 'GPMB: 2026/11' });
+  const lan = path.join(goc, 'GPMB- 2026-11');
+  assert.strictEqual(r.thuMuc, lan);
+  assert.ok(fs.existsSync(path.join(lan, '131-KH-UBND_14052026', 'a.pdf')));
+  assert.ok(fs.existsSync(path.join(lan, '1410-TTr-SNNMT_20112026', 'a.pdf')));
+  assert.ok(!fs.existsSync(path.join(lan, '7-CV-BCH_01022026')), 'văn bản mật không có thư mục tệp');
+  assert.strictEqual(r.soVanBan, 3);
+  assert.strictEqual(r.soTep, 2);
+  const dm = (await readAny(fs.readFileSync(r.danhMuc), 'x.xlsx')).pages[0];
+  assert.match(dm, /7\/CV-BCH.*Văn bản mật — không tải/);
+  assert.match(dm, /131\/KH-UBND.*to\.pdf quá lớn/);
+  const r2 = await taiVe({ dp: dpGia(kho), kho, ids: ['den:1'], thuMucGoc: goc, tenLan: 'GPMB: 2026/11' });
+  assert.ok(fs.existsSync(path.join(lan, '131-KH-UBND_14052026', 'a_v2.pdf')));
+  assert.strictEqual(path.basename(r2.danhMuc), 'DanhMuc_v2.xlsx');
+  assert.strictEqual(fs.readFileSync(path.join(lan, '131-KH-UBND_14052026', 'a.pdf'), 'latin1'), '%PDF den:1');
+});
+
+test('taiVe: văn bản không tải được vẫn có dòng trong danh mục kèm ghi chú', async () => {
+  const kho = khoMau();
+  const dp = { async layNoiDung() { return { ok: false, loi: [{ msg: 'CHUA_DANG_NHAP' }] }; } };
+  const r = await taiVe({ dp, kho, ids: ['den:1'], thuMucGoc: tmp(), tenLan: 'x' });
+  const dm = (await readAny(fs.readFileSync(r.danhMuc), 'x.xlsx')).pages[0];
+  assert.match(dm, /131\/KH-UBND.*Chưa tải được/);
+  assert.strictEqual(r.loi, 1);
+});

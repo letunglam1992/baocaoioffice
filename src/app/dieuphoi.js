@@ -78,7 +78,7 @@ class DieuPhoi {
    * 0.2.0: tải chi tiết + tệp cho các văn bản được chọn khi phân tích báo cáo.
    * Mỗi văn bản thử lần lượt các tài khoản đã thấy nó (tài khoản chưa đăng nhập thì chuyển sang tài khoản khác).
    */
-  async layNoiDung(ids) {
+  async layNoiDung(ids, them = {}) {
     await this.choRanh();
     this.dangChay = true; this.yeuCauDung = false;
     const S = this.caiDat();
@@ -103,7 +103,8 @@ class DieuPhoi {
             io: this.taoIo(tk), kho: this.kho, ids: ds, taiKhoan: tk, tamDir: this.tamDir,
             thuMucQuetVanBan: S.thuMucQuetVanBan, giuTep: (S.giuTep && S.giuTep.loai && S.giuTep.loai.length) ? S.giuTep : null,
             gioiHan: { maxCalls: 100000, maxFiles: 100000, maxMB: S.maxMB },
-            nenDung: () => this.yeuCauDung, onTienDo: e => this.onTienDo({ ...e, taiKhoan: (this.store.data.taiKhoan[tk] || {}).ten || tk, lamBaoCao: true }), log: this.log
+            nenDung: () => this.yeuCauDung, onTienDo: e => this.onTienDo({ ...e, taiKhoan: (this.store.data.taiKhoan[tk] || {}).ten || tk, lamBaoCao: !them.luuTep, taiVe: !!them.luuTep }), log: this.log,
+            luuTep: them.luuTep, taiLai: !!them.taiLai
           });
           daTai += r.tep || 0;
           if (r.ok) coOk = true; else { loi.push(...(r.loi || [])); conLai.push(...ds); }

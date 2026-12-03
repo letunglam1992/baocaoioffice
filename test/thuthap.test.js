@@ -285,3 +285,16 @@ test('quét danh sách bổ sung mã văn bản (nguon) cho bản ghi cũ thiế
   assert.deepStrictEqual(v.nguon, { ma_van_ban_di_kc: 6 });
   assert.strictEqual(v.trang[0].text, 'nội dung cũ');
 });
+
+test('layChiTiet chế độ tải về: tải lại cả văn bản đã có nội dung, mọi đuôi tệp; văn bản mật không lưu', async () => {
+  const kho = new Kho(tmp());
+  await chay({ kho }); // đã có nội dung
+  const io = await taoFakeIo();
+  const luu = [];
+  const r = await layChiTiet({ io, kho, ids: ['den:2', 'den:9'], taiKhoan: 'a', tamDir: tmp(), taiLai: true, luuTep: (vb, ten, buf) => luu.push([vb.id, ten, buf.length > 0]), log: () => {} });
+  assert.strictEqual(r.ok, true);
+  assert.deepStrictEqual(luu.map(x => x[1]).sort(), ['55-BC-UBND.pdf', 'hong.docx', 'hoso.zip', 'phuluc.docx'].sort()); // tệp hỏng vẫn lưu (tải được, chỉ không đọc được chữ)
+  assert.ok(!luu.some(x => x[0] === 'den:9'));
+  assert.ok(io.taiVe.includes('f/3__hoso.zip'));
+  assert.ok(kho.get('den:2').trang.some(t => /7 dự án/.test(t.text)), 'vẫn đọc chữ vào kho');
+});

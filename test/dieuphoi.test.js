@@ -190,3 +190,15 @@ test('layTheoSo: văn bản mới có trong danh sách thì tải luôn nội du
   assert.deepStrictEqual(goi, ['den:1']);
   assert.ok(!r[0].chuaChiTiet);
 });
+
+test('layNoiDung chuyển tùy chọn tải về (luuTep, taiLai) cho layChiTiet', async () => {
+  const kho = new Kho(fs.mkdtempSync(path.join(os.tmpdir(), 'dp-')));
+  kho.upsert({ id: 'den:1', chieu: 'den', soKyHieu: '1', ngayBanHanh: '01/02/2026', coQuan: '', loai: '', trichYeu: 'x', taiKhoan: ['a'], doMat: false, tep: [], trang: [], nguon: {}, capNhat: '' });
+  const { dp } = moiTruong(null, { kho });
+  let o = null;
+  dp.layChiTiet = async x => { o = x; return { ok: true, loi: [], tep: 0 }; };
+  const luuTep = () => {};
+  await dp.layNoiDung(['den:1'], { luuTep, taiLai: true });
+  assert.strictEqual(o.luuTep, luuTep);
+  assert.strictEqual(o.taiLai, true);
+});
