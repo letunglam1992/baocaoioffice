@@ -55,7 +55,7 @@ main { flex: 1; overflow: auto; }
 .row.tight { margin: 0; flex-wrap: nowrap; }
 .row label { margin: 0; }
 .grow { flex: 1; min-width: 160px; }
-.w90 { width: 90px; } .w100 { width: 100px; } .w170 { width: 170px; } .w260 { width: 260px; }
+.w40 { width: 40px; } .w120 { width: 120px; } .w90 { width: 90px; } .w100 { width: 100px; } .w170 { width: 170px; } .w260 { width: 260px; }
 .drop { border: 2px dashed var(--line); border-radius: 8px; padding: 24px; text-align: center; color: var(--muted); }
 .drop.over { border-color: var(--navy-2); background: var(--info-bg); }
 .empty { padding: 32px; text-align: center; color: var(--muted); }

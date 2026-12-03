@@ -187,6 +187,22 @@ function dangKyIpc() {
   });
   h('baoCao.boVanAi', mucId => phien.datVanAi(mucId, null));
   h('baoCao.moThuMuc', p => shell.showItemInFolder(p));
+  // ---- tab «Tải văn bản» (0.3.0) ----
+  const { locVanBan, taiVe } = require('./taive');
+  const thuMucTai = () => store.data.caiDat.thuMucTai || path.join(app.getPath('documents'), 'TaiVanBanIOffice');
+  h('taiVe.tim', dk => {
+    const r = locVanBan(kho, dk || {});
+    return { tong: r.tong, thuMucTai: thuMucTai(), ds: r.ds.map(v => ({ id: v.id, chieu: v.chieu, soKyHieu: v.soKyHieu, ngay: v.ngayBanHanh, coQuan: v.coQuan, trichYeu: v.trichYeu,
+      tinhTrang: v.doMat ? 'mat' : (!v.nguon || !Object.keys(v.nguon).length) ? 'thieuMa' : v.chuaChiTiet ? 'danhSach' : 'coNoiDung' })) };
+  });
+  h('taiVe.taiVe', async ({ ids, tenLan } = {}) => {
+    if (!ids || !ids.length) throw new Error('Chưa chọn văn bản nào.');
+    const r = await taiVe({ dp, kho, ids, thuMucGoc: thuMucTai(), tenLan });
+    log('info', `Tải về «${path.basename(r.thuMuc)}»: ${r.soVanBan} văn bản, ${r.soTep} tệp${r.loi ? `, ${r.loi} văn bản chưa tải được` : ''}.`);
+    shell.openPath(r.thuMuc);
+    return r;
+  });
+  h('taiVe.timTrenIoffice', async so => (await dp.layTheoSo(so)).map(v => v.id));
   h('caiDat.ghi', patch => {
     if (patch && 'khoDir' in patch && dp.dangChay) throw new Error('Đang quét — bấm Dừng rồi đổi thư mục kho.');
     const S = store.data.caiDat;

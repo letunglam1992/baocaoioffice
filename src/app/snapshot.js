@@ -10,8 +10,8 @@ async function chup(win, dir, done) {
   await doi(800);
   for (const [w, h] of [[1280, 860], [900, 760]]) {
     win.setContentSize(w, h);
-    for (const tab of ['baocao', 'decuong', 'kho', 'caidat', 'nhatky']) {
-      await wc.executeJavaScript(`goTab('${tab}'); if ('${tab}' === 'decuong') { const it = [...document.querySelectorAll('.mitem')].find(x => /2\.3\./.test(x.textContent)); if (it) it.click(); } if ('${tab}' === 'kho') { document.querySelector('#oTim').value = 'giải phóng mặt bằng'; document.querySelector('#btnTim').click(); }`);
+    for (const tab of ['baocao', 'decuong', 'kho', 'taive', 'caidat', 'nhatky']) {
+      await wc.executeJavaScript(`goTab('${tab}'); if ('${tab}' === 'decuong') { const it = [...document.querySelectorAll('.mitem')].find(x => /2\.3\./.test(x.textContent)); if (it) it.click(); } if ('${tab}' === 'taive') { document.querySelector('#tvTuKhoa').value = 'giải phóng, báo cáo'; document.querySelector('#tvSo').value = ''; document.querySelector('#btnTvTim').click(); } if ('${tab}' === 'kho') { document.querySelector('#oTim').value = 'giải phóng mặt bằng'; document.querySelector('#btnTim').click(); }`);
       await doi(500);
       const img = await wc.capturePage();
       fs.writeFileSync(path.join(dir, `${w}-${tab}.png`), img.toPNG());

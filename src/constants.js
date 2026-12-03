@@ -11,6 +11,7 @@ const DEFAULTS = Object.freeze({
   maxMB: 30,
   moiMuc: 15,
   toiDaBaoCao: 150,
+  thuMucTai: null,
   tuNgayDau: '01/01/2025',
   maxCalls: 300,
   maxFiles: 100,

@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 0.3.0
+- Tab «Tải văn bản» (thiết kế `docs/superpowers/specs/2026-12-03-tai-van-ban-design.md`): `locVanBan` lọc kho danh sách theo từ khóa trích yếu, số – ký hiệu, ngày, chiều, cơ quan (tối đa 500 dòng hiển thị); `taiVe` tải tệp gốc (mọi đuôi, giới hạn 30 MB/tệp) về `<thư mục tải>\<tên lần tải>\<số ký hiệu>_<ngày>\`, không ghi đè, kèm `DanhMuc.xlsx` (`src/xlsx.js`).
+- `layChiTiet` có chế độ tải về (`luuTep`, `taiLai`); quét danh sách bổ sung mã văn bản cho bản ghi cũ từ 0.1.x.
+- Cài đặt «Thư mục lưu văn bản tải về» (mặc định `Documents\TaiVanBanIOffice`).
+
 ## 0.2.0
 - Chỉ tải văn bản liên quan (thiết kế §8): quét nền `chiDanhSach` — lưu số, ngày, cơ quan, trích yếu, mã văn bản; không gọi chi tiết, không tải tệp.
 - «Phân tích»: `chonVanBanCanTai` chọn theo trích yếu (≥ 1 cụm hai âm tiết hoặc ≥ 2 từ khóa), ghim số ký hiệu, văn bản viện dẫn văn bản gốc, trong kỳ báo cáo; tối đa `moiMuc` (15) / `toiDaBaoCao` (150); `DieuPhoi.layNoiDung` tự tải chi tiết + tệp (thử lần lượt các tài khoản đã thấy văn bản), rồi trích đoạn.

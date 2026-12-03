@@ -16,10 +16,10 @@ document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', e => e.preventDefault());
 $('#btnQuet').onclick = async () => { if (await goi(bc.quet.ngay)) toast('Đã bắt đầu quét. Theo dõi tiến độ ở dòng trên cùng.'); };
 $('#btnDung').onclick = async () => { if (await goi(bc.quet.dung)) { $('#btnDung').disabled = true; $('#btnDung').textContent = 'Đang dừng…'; toast('Sẽ dừng sau tệp đang tải.'); } };
-ganTabBaoCao(); ganTabDeCuong(); ganTabKho(); ganTabCaiDat();
+ganTabBaoCao(); ganTabDeCuong(); ganTabKho(); ganTabTaiVe(); ganTabCaiDat();
 bc.onTrangThai(capNhat);
 bc.onTienDo(p => {
   const el = $('#tienDo'); el.hidden = false;
-  el.textContent = `${p.lamBaoCao ? 'Đang tải văn bản cho báo cáo' : 'Đang quét danh sách'} (${p.taiKhoan || ''}): văn bản ${p.da + 1}/${p.tong}${p.so ? ' — ' + p.so : ''}${p.tep ? ` · tệp ${p.tepThu}/${p.tepTong}: ${p.tep}` : ''}`;
+  el.textContent = `${p.taiVe ? 'Đang tải văn bản về thư mục' : p.lamBaoCao ? 'Đang tải văn bản cho báo cáo' : 'Đang quét danh sách'} (${p.taiKhoan || ''}): văn bản ${p.da + 1}/${p.tong}${p.so ? ' — ' + p.so : ''}${p.tep ? ` · tệp ${p.tepThu}/${p.tepTong}: ${p.tep}` : ''}`;
 });
 bc.trangThai().then(x => { if (x && x.ok) capNhat(x.r); });

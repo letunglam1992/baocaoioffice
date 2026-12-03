@@ -21,8 +21,9 @@ Thiết kế: [`docs/superpowers/specs/2026-11-23-bao-cao-ioffice-design.md`](do
 2. Quét nền: 12:00 hằng ngày (đổi được), máy tắt lúc đó thì chạy bù sau khi mở máy ~5 phút. Quét nền **chỉ lấy danh sách** văn bản đến/đi (số, ngày, cơ quan, trích yếu), không tải tệp. Nút **Quét ngay** để chạy lập tức.
 3. **Báo cáo mới**: kéo thả đề cương Word, hoặc gõ chủ đề (+ số ký hiệu văn bản cần lấy) → kiểm tra kỳ báo cáo, trích yếu, Kính gửi, đoạn mở → **Phân tích**: phần mềm chọn văn bản có trích yếu khớp từng mục (tối đa 15 văn bản/mục, 150 văn bản/báo cáo, chỉnh trong Cài đặt), **tự tải nội dung** các văn bản đó rồi trích đoạn. Văn bản có trích yếu không nhắc chủ đề sẽ không được chọn — ghim số ký hiệu hoặc thêm từ khóa cho mục.
 4. **Đề cương**: bật/tắt từng mục (mục chỉ đề nghị đơn vị khác báo cáo mặc định tắt), bỏ chọn trích đoạn không phù hợp, thêm từ khóa, mở văn bản gốc; có thể nạp biểu mẫu Excel → **Xuất báo cáo Word** (lưu ở `Documents\BaoCaoIOffice\`).
-5. **Kho văn bản**: tìm toàn văn (có dấu hoặc không dấu), **Lấy ngay theo số ký hiệu** khi cần một văn bản chưa có.
-6. **Ghi nhận API tra cứu** (một lần, để làm bản 0.2): bật → tra cứu văn bản trong cửa sổ iOffice → *Lưu kết quả* → gửi tệp `api-ghi-nhan.json` cho người phát triển. Tệp chỉ có tên API, tên/kiểu tham số và cấu trúc kết quả.
+5. **Tải văn bản**: nhập từ khóa trích yếu, số – ký hiệu, khoảng ngày, đến/đi, cơ quan → **Tìm** → tích chọn → **Tải về**. Tệp gốc lưu tại `Documents\TaiVanBanIOffice\<tên lần tải>\<số ký hiệu>_<ngày>\` kèm `DanhMuc.xlsx`; văn bản mật chỉ ghi vào danh mục.
+6. **Kho văn bản**: tìm toàn văn (có dấu hoặc không dấu), **Lấy ngay theo số ký hiệu** khi cần một văn bản chưa có.
+7. **Ghi nhận API tra cứu** (một lần, để làm bản 0.2): bật → tra cứu văn bản trong cửa sổ iOffice → *Lưu kết quả* → gửi tệp `api-ghi-nhan.json` cho người phát triển. Tệp chỉ có tên API, tên/kiểu tham số và cấu trúc kết quả.
 
 ## Dữ liệu và bảo mật
 

@@ -19,6 +19,7 @@
   <button class="tab active" data-tab="baocao">Báo cáo mới</button>
   <button class="tab" data-tab="decuong">Đề cương <span id="demMuc" class="count muted">0</span></button>
   <button class="tab" data-tab="kho">Kho văn bản <span id="demKho" class="count muted">0</span></button>
+  <button class="tab" data-tab="taive">Tải văn bản</button>
   <button class="tab" data-tab="caidat">Tài khoản &amp; Cài đặt</button>
   <button class="tab" data-tab="nhatky">Nhật ký &amp; Giới thiệu</button>
 </nav>
@@ -87,6 +88,29 @@
     <div class="tablewrap"><table class="grid"><thead><tr><th>Số ký hiệu</th><th class="w100">Ngày</th><th>Cơ quan</th><th>Trích yếu</th><th class="w90"></th></tr></thead><tbody id="kqTim"><tr><td colspan="5" class="muted">Nhập từ khóa để tìm.</td></tr></tbody></table></div>
   </section>
 
+  <section class="panel" id="taive">
+    <div class="card">
+      <h2>Tìm văn bản cần tải</h2>
+      <p class="muted">Tìm trong danh sách văn bản đã quét (trích yếu, số ký hiệu, ngày, cơ quan). Ô nào để trống thì không lọc theo ô đó.</p>
+      <div class="form3">
+        <div><label for="tvTuKhoa">Từ khóa trong trích yếu (nhiều cụm cách nhau dấu phẩy)</label><input id="tvTuKhoa" placeholder="vd: giải phóng mặt bằng, bồi thường"></div>
+        <div><label for="tvSo">Số, ký hiệu (mỗi dòng hoặc dấu phẩy một mục)</label><textarea id="tvSo" rows="2" placeholder="vd: 131/KH-UBND, SNNMT-KHTC"></textarea></div>
+        <div><label for="tvCoQuan">Cơ quan ban hành (chứa)</label><input id="tvCoQuan" placeholder="vd: UBND tỉnh"></div>
+        <div><label for="tvTuNgay">Từ ngày</label><input id="tvTuNgay" placeholder="dd/mm/yyyy"></div>
+        <div><label for="tvDenNgay">Đến ngày</label><input id="tvDenNgay" placeholder="dd/mm/yyyy"></div>
+        <div><label for="tvChieu">Văn bản</label><select id="tvChieu"><option value="">Đến và đi</option><option value="den">Văn bản đến</option><option value="di">Văn bản đi</option></select></div>
+      </div>
+      <div class="row"><button type="button" class="btn primary" id="btnTvTim">Tìm</button><span class="muted" id="tvDem"></span></div>
+      <div class="warn-note" id="tvThieu" hidden></div>
+    </div>
+    <div class="tablewrap"><table class="grid"><thead><tr><th class="w40"><input type="checkbox" id="tvChonHet" aria-label="Chọn tất cả" checked></th><th>Số ký hiệu</th><th class="w100">Ngày</th><th>Cơ quan</th><th>Trích yếu</th><th class="w120">Tình trạng</th></tr></thead><tbody id="tvKq"><tr><td colspan="6" class="muted">Nhập điều kiện rồi bấm «Tìm».</td></tr></tbody></table></div>
+    <div class="row sticky">
+      <label for="tvTenLan">Tên lần tải</label><input id="tvTenLan" class="grow" placeholder="vd: GPMB 2026">
+      <button type="button" class="btn primary" id="btnTvTai" disabled>Tải về</button>
+      <span class="muted" id="tvNoiLuu"></span>
+    </div>
+  </section>
+
   <section class="panel" id="caidat">
     <div class="card">
       <h2>Tài khoản iOffice</h2>
@@ -105,6 +129,7 @@
         <div><label for="cdMaxCalls">Tối đa lời gọi / tài khoản / lượt quét danh sách</label><input id="cdMaxCalls" type="number" min="20"></div>
         <div><label for="cdKho">Thư mục kho</label><div class="row tight"><input id="cdKho" class="grow" readonly><button type="button" class="btn small" id="btnChonKho">Chọn…</button></div></div>
         <div><label for="cdQvb">Thư mục văn bản của quetvanban (chỉ đọc)</label><input id="cdQvb"></div>
+        <div><label for="cdTai">Thư mục lưu văn bản tải về (tab «Tải văn bản»)</label><div class="row tight"><input id="cdTai" class="grow" readonly><button type="button" class="btn small" id="btnChonTai">Chọn…</button></div></div>
       </div>
       <label class="check"><input type="checkbox" id="cdOcr"> OCR văn bản scan lúc máy rảnh</label>
       <label class="check"><input type="checkbox" id="cdKhoiDong"> Tự chạy khi mở máy</label>
@@ -128,7 +153,11 @@
 
   <section class="panel" id="nhatky">
     <div class="card"><h2>Giới thiệu</h2><p>Tổng hợp báo cáo iOffice — phiên bản <b id="phienBan"></b>. Chỉ đọc iOffice; dữ liệu nằm trên máy này.</p>
-      <section id="whatsNew"><h3>Có gì mới — 0.2.0</h3><ul>
+      <section id="whatsNew"><h3>Có gì mới — 0.3.0</h3><ul>
+        <li>Tab mới «Tải văn bản»: tìm theo từ khóa trong trích yếu, số – ký hiệu (vd 131/KH-UBND, 131, KH-UBND), khoảng ngày, văn bản đến/đi, cơ quan ban hành; tích chọn rồi tải tệp gốc về thư mục.</li>
+        <li>Lưu theo «Tên lần tải» / «Số ký hiệu_ngày», không ghi đè; kèm DanhMuc.xlsx (văn bản mật, tệp lỗi, tệp quá lớn được ghi chú).</li>
+        <li>Số ký hiệu chưa có trong danh sách đã quét: nút «Tìm trên iOffice».</li>
+      </ul><h3>0.2.0</h3><ul>
         <li>Chỉ tải văn bản liên quan đến báo cáo: quét nền chỉ lấy danh sách (số, ngày, cơ quan, trích yếu); khi bấm «Phân tích», phần mềm chọn văn bản có trích yếu khớp các mục (tối đa 15 văn bản/mục, 150 văn bản/báo cáo) và tự tải nội dung.</li>
         <li>Văn bản ghim theo số ký hiệu và văn bản viện dẫn văn bản gốc của đề cương luôn được tải; văn bản đã tải được dùng lại cho báo cáo sau.</li>
         <li>Tab Kho: thêm số «Đã tải nội dung»; «Lấy ngay theo số ký hiệu» và «Mở» tự tải nội dung khi cần.</li>
@@ -156,6 +185,7 @@
 <script src="tab-baocao.js"></script>
 <script src="tab-decuong.js"></script>
 <script src="tab-kho.js"></script>
+<script src="tab-taive.js"></script>
 <script src="tab-caidat.js"></script>
 <script src="app.js"></script>
 </body>
