@@ -1,12 +1,11 @@
 'use strict';
 /* Tab «Tải văn bản» (0.3.0): tìm trong danh sách đã quét theo từ khóa / số – ký hiệu / ngày / chiều / cơ quan, tải tệp gốc về thư mục. */
-/* global $, $$, bc, goi, ban, toast, esc */
+/* global $, $$, bc, goi, ban, toast, esc, Ngay */
 let tvKetQua = [];
 const NHAN_TT = { mat: '<span class="tag err">Mật — không tải</span>', thieuMa: '<span class="tag">Thiếu mã — Quét ngay</span>', danhSach: '<span class="tag">Chỉ danh sách</span>', coNoiDung: '<span class="tag ok">Đã có nội dung</span>' };
-const NGAY_TV = /^\d{2}\/\d{2}\/\d{4}$/;
 
 function dieuKienTv() {
-  return { tuKhoa: $('#tvTuKhoa').value.trim(), soKyHieu: $('#tvSo').value.trim(), coQuan: $('#tvCoQuan').value.trim(), tuNgay: $('#tvTuNgay').value.trim(), denNgay: $('#tvDenNgay').value.trim(), chieu: $('#tvChieu').value };
+  return { tuKhoa: $('#tvTuKhoa').value.trim(), soKyHieu: $('#tvSo').value.trim(), coQuan: $('#tvCoQuan').value.trim(), tuNgay: Ngay.isoSangVn($('#tvTuNgay').value), denNgay: Ngay.isoSangVn($('#tvDenNgay').value), chieu: $('#tvChieu').value };
 }
 
 function capNhatNutTai() {
@@ -34,7 +33,6 @@ function veThieu(dk) {
 
 async function timTv() {
   const dk = dieuKienTv();
-  for (const k of ['tuNgay', 'denNgay']) if (dk[k] && !NGAY_TV.test(dk[k])) { toast('Ngày phải có dạng dd/mm/yyyy.', { tone: 'err' }); $(k === 'tuNgay' ? '#tvTuNgay' : '#tvDenNgay').focus(); return; }
   const r = await goi(bc.taiVe.tim, dk);
   if (!r) return;
   tvKetQua = r.ds;

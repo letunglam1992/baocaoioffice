@@ -18,6 +18,7 @@ const pdf = require('./pdftext');
 
 const APP_ID = 'vn.sonla.snnmt.baocao-ioffice';
 app.setAppUserModelId(APP_ID);
+app.commandLine.appendSwitch('lang', 'vi'); // ô chọn ngày hiển thị dd/mm/yyyy, lịch tiếng Việt
 if (process.env.BCIO_USERDATA) app.setPath('userData', process.env.BCIO_USERDATA);
 const laSelfTest = process.argv.includes('--self-test');
 if (!laSelfTest && !app.requestSingleInstanceLock()) { app.quit(); process.exit(0); }

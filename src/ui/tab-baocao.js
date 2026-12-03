@@ -1,6 +1,6 @@
 'use strict';
 /* Tab «Báo cáo mới»: nạp đề cương / chủ đề, thông tin chung của báo cáo, phân tích. */
-/* global $, bc, goi, ban, toast, goTab, RENDER, S */
+/* global Ngay, $, bc, goi, ban, toast, goTab, RENDER, S */
 async function napDeCuongTu(p) {
   if (!p) return;
   if (!/\.docx?$/i.test(p)) { toast('Đề cương phải là tệp Word (.docx hoặc .doc).', { tone: 'err' }); return; }
@@ -19,7 +19,7 @@ function ganTabBaoCao() {
     if (await goi(bc.baoCao.napChuDe, t, $('#soGhim').value)) toast('Đã tạo đề cương từ chủ đề. Bấm «Phân tích».');
   };
   const phanTich = btn => ban(btn, 'Đang tải văn bản liên quan…', async () => {
-    const patch = { tuNgay: $('#tuNgay').value.trim(), denNgay: $('#denNgay').value.trim(), kinhGui: $('#kinhGui').value.trim(), trichYeu: $('#trichYeu').value.trim(), moDau: $('#moDau').value.trim() };
+    const patch = { tuNgay: Ngay.isoSangVn($('#tuNgay').value), denNgay: Ngay.isoSangVn($('#denNgay').value), kinhGui: $('#kinhGui').value.trim(), trichYeu: $('#trichYeu').value.trim(), moDau: $('#moDau').value.trim() };
     const kq = await goi(bc.baoCao.phanTich, patch);
     if (kq) {
       const t = kq.lanTai;
@@ -36,7 +36,10 @@ RENDER.push(s => {
   $('#phienHienTai').hidden = !b;
   if (!b) return;
   // không ghi đè ô người dùng đang gõ
-  for (const k of ['tuNgay', 'denNgay', 'kinhGui', 'trichYeu', 'moDau']) { const el = $('#' + k); if (document.activeElement !== el) el.value = b[k] || ''; }
+  for (const k of ['tuNgay', 'denNgay', 'kinhGui', 'trichYeu', 'moDau']) {
+    const el = $('#' + k);
+    if (document.activeElement !== el) el.value = (k === 'tuNgay' || k === 'denNgay') ? Ngay.vnSangIso(b[k]) : (b[k] || '');
+  }
   const n = Object.keys(b.ketQua || {}).length;
   $('#ttPhanTich').textContent = `Nguồn: ${b.nguon.split(/[\\/]/).pop()}` + (n ? ` · đã phân tích ${n} mục` : ' · chưa phân tích');
 });

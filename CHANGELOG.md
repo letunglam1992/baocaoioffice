@@ -1,5 +1,8 @@
 # Nhật ký thay đổi
 
+## 0.3.1
+- Ô ngày dùng `input type="date"` (lịch bật ra) ở tab Tải văn bản, Báo cáo mới và Cài đặt; chuyển đổi yyyy-mm-dd ↔ dd/mm/yyyy (`src/ui/ngay.js`); Electron chạy với `--lang=vi` để lịch hiển thị kiểu Việt Nam.
+
 ## 0.3.0
 - Tab «Tải văn bản» (thiết kế `docs/superpowers/specs/2026-12-03-tai-van-ban-design.md`): `locVanBan` lọc kho danh sách theo từ khóa trích yếu, số – ký hiệu, ngày, chiều, cơ quan (tối đa 500 dòng hiển thị); `taiVe` tải tệp gốc (mọi đuôi, giới hạn 30 MB/tệp) về `<thư mục tải>\<tên lần tải>\<số ký hiệu>_<ngày>\`, không ghi đè, kèm `DanhMuc.xlsx` (`src/xlsx.js`).
 - `layChiTiet` có chế độ tải về (`luuTep`, `taiLai`); quét danh sách bổ sung mã văn bản cho bản ghi cũ từ 0.1.x.

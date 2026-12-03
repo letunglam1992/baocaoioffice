@@ -43,8 +43,8 @@
     <div class="card" id="phienHienTai" hidden>
       <h2>Báo cáo đang làm</h2>
       <div class="form3">
-        <div><label for="tuNgay">Từ ngày</label><input id="tuNgay" placeholder="dd/mm/yyyy"></div>
-        <div><label for="denNgay">Đến ngày</label><input id="denNgay" placeholder="dd/mm/yyyy"></div>
+        <div><label for="tuNgay">Từ ngày</label><input id="tuNgay" type="date"></div>
+        <div><label for="denNgay">Đến ngày</label><input id="denNgay" type="date"></div>
         <div><label for="kinhGui">Kính gửi</label><input id="kinhGui"></div>
       </div>
       <label for="trichYeu">Trích yếu báo cáo</label>
@@ -96,8 +96,8 @@
         <div><label for="tvTuKhoa">Từ khóa trong trích yếu (nhiều cụm cách nhau dấu phẩy)</label><input id="tvTuKhoa" placeholder="vd: giải phóng mặt bằng, bồi thường"></div>
         <div><label for="tvSo">Số, ký hiệu (mỗi dòng hoặc dấu phẩy một mục)</label><textarea id="tvSo" rows="2" placeholder="vd: 131/KH-UBND, SNNMT-KHTC"></textarea></div>
         <div><label for="tvCoQuan">Cơ quan ban hành (chứa)</label><input id="tvCoQuan" placeholder="vd: UBND tỉnh"></div>
-        <div><label for="tvTuNgay">Từ ngày</label><input id="tvTuNgay" placeholder="dd/mm/yyyy"></div>
-        <div><label for="tvDenNgay">Đến ngày</label><input id="tvDenNgay" placeholder="dd/mm/yyyy"></div>
+        <div><label for="tvTuNgay">Từ ngày</label><input id="tvTuNgay" type="date"></div>
+        <div><label for="tvDenNgay">Đến ngày</label><input id="tvDenNgay" type="date"></div>
         <div><label for="tvChieu">Văn bản</label><select id="tvChieu"><option value="">Đến và đi</option><option value="den">Văn bản đến</option><option value="di">Văn bản đi</option></select></div>
       </div>
       <div class="row"><button type="button" class="btn primary" id="btnTvTim">Tìm</button><span class="muted" id="tvDem"></span></div>
@@ -123,7 +123,7 @@
       <p class="muted">Quét nền chỉ lấy danh sách văn bản (số, ngày, cơ quan, trích yếu). Nội dung văn bản chỉ được tải khi bấm «Phân tích» — chọn theo trích yếu khớp các mục của báo cáo.</p>
       <div class="form3">
         <div><label for="cdLich">Giờ quét (cách nhau bằng dấu phẩy)</label><input id="cdLich"></div>
-        <div><label for="cdTuNgayDau">Lượt đầu lấy từ ngày</label><input id="cdTuNgayDau"></div>
+        <div><label for="cdTuNgayDau">Lượt đầu lấy từ ngày</label><input id="cdTuNgayDau" type="date"></div>
         <div><label for="cdMoiMuc">Văn bản tải tối đa cho mỗi mục báo cáo</label><input id="cdMoiMuc" type="number" min="1" max="100"></div>
         <div><label for="cdToiDa">Văn bản tải tối đa cho mỗi báo cáo</label><input id="cdToiDa" type="number" min="10" max="2000"></div>
         <div><label for="cdMaxCalls">Tối đa lời gọi / tài khoản / lượt quét danh sách</label><input id="cdMaxCalls" type="number" min="20"></div>
@@ -153,7 +153,9 @@
 
   <section class="panel" id="nhatky">
     <div class="card"><h2>Giới thiệu</h2><p>Tổng hợp báo cáo iOffice — phiên bản <b id="phienBan"></b>. Chỉ đọc iOffice; dữ liệu nằm trên máy này.</p>
-      <section id="whatsNew"><h3>Có gì mới — 0.3.0</h3><ul>
+      <section id="whatsNew"><h3>Có gì mới — 0.3.1</h3><ul>
+        <li>Các ô ngày (Tải văn bản, kỳ báo cáo, ngày bắt đầu quét) có lịch bấm chọn nhanh; vẫn gõ tay được, hiển thị dd/mm/yyyy.</li>
+      </ul><h3>0.3.0</h3><ul>
         <li>Tab mới «Tải văn bản»: tìm theo từ khóa trong trích yếu, số – ký hiệu (vd 131/KH-UBND, 131, KH-UBND), khoảng ngày, văn bản đến/đi, cơ quan ban hành; tích chọn rồi tải tệp gốc về thư mục.</li>
         <li>Lưu theo «Tên lần tải» / «Số ký hiệu_ngày», không ghi đè; kèm DanhMuc.xlsx (văn bản mật, tệp lỗi, tệp quá lớn được ghi chú).</li>
         <li>Số ký hiệu chưa có trong danh sách đã quét: nút «Tìm trên iOffice».</li>
@@ -181,6 +183,7 @@
 </main>
 <div class="toast" id="toast" hidden></div>
 <script src="cay.js"></script>
+<script src="ngay.js"></script>
 <script src="core.js"></script>
 <script src="tab-baocao.js"></script>
 <script src="tab-decuong.js"></script>
