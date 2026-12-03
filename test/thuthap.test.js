@@ -275,3 +275,13 @@ test('layChiTiet: chỉ tải văn bản được chọn; văn bản mật khôn
   assert.strictEqual(kho.get('den:9').doMat, true);
   assert.strictEqual(kho.get('den:1').chuaChiTiet, true, 'văn bản không chọn vẫn chỉ có danh sách');
 });
+
+test('quét danh sách bổ sung mã văn bản (nguon) cho bản ghi cũ thiếu mã, giữ nội dung', async () => {
+  const kho = new Kho(tmp());
+  kho.upsert({ id: 'di:6', chieu: 'di', soKyHieu: '1410/TTr-SNNMT', ngayBanHanh: '20/11/2026', coQuan: 'Sở', loai: '', trichYeu: 'x', taiKhoan: ['a'], doMat: false, tep: [{ name: 'a.pdf', path: 'p', method: 'pdf-text' }], trang: [{ tep: 0, so: 1, text: 'nội dung cũ' }], capNhat: '' });
+  const io = await taoFakeIo();
+  await thuThap({ io, kho, taiKhoan: 'a', tuNgay: '01/01/2026', denNgay: '23/11/2026', tamDir: tmp(), chiDanhSach: true, log: () => {} });
+  const v = kho.get('di:6');
+  assert.deepStrictEqual(v.nguon, { ma_van_ban_di_kc: 6 });
+  assert.strictEqual(v.trang[0].text, 'nội dung cũ');
+});

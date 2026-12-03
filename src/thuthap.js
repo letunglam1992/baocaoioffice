@@ -116,7 +116,9 @@ function luuDanhSach(ds, kho, taiKhoan, kq) {
   for (const d of ds) {
     const cu = kho.get(d.id);
     if (cu) {
-      if (!cu.taiKhoan.includes(taiKhoan)) { kho.upsert({ ...cu, taiKhoan: [taiKhoan] }); kq.capNhat++; }
+      // bản ghi từ 0.1.x chưa có mã văn bản → bổ sung để tải lại được; thêm tài khoản thấy văn bản
+      const thieuMa = !cu.nguon || !Object.keys(cu.nguon).length;
+      if (!cu.taiKhoan.includes(taiKhoan) || thieuMa) { kho.upsert({ ...cu, taiKhoan: [taiKhoan], ...(thieuMa && { nguon: rutGon(d.x) }) }); kq.capNhat++; }
       continue;
     }
     const x = d.x;
