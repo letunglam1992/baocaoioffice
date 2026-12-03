@@ -234,7 +234,7 @@ class IOffice {
     const me = this.requireMe();
     const out = [];
     for (const tt of trangThai) {
-      for (let page = 1; page <= 50; page++) {
+      for (let page = 1; page <= 200; page++) { // ≤ 20.000 văn bản/lần hỏi; thu thập còn chia theo tháng
         const r = await this.call('/api/van-ban-den/danh-sach-van-ban-den-theo-trang-thai-cua-chuyen-vien', 'POST', {
           ma_ctcb_nhan: me.ma_ctcb, ma_don_vi_quan_tri: me.ma_dvqt, trang_thai_xu_ly: tt,
           page, size: 100, nhan_tu_ngay: tuNgay, nhan_den_ngay: denNgay
@@ -251,7 +251,7 @@ class IOffice {
   async listVanBanDiDaPhatHanh(tuNgay, denNgay) {
     const me = this.requireMe();
     const out = [];
-    for (let page = 1; page <= 50; page++) {
+    for (let page = 1; page <= 200; page++) { // ≤ 20.000 văn bản/lần hỏi; thu thập còn chia theo tháng
       const r = await this.call('/api/van-ban-di/danh-sach-van-ban-di-da-phat-hanh-cua-chuyen-vien', 'POST', {
         ma_don_vi_quan_tri: me.ma_dvqt, ma_ctcb_cv: me.ma_ctcb, page, size: 100, nam: '0',
         ngay_di_tu_ngay: tuNgay, ngay_di_den_ngay: denNgay

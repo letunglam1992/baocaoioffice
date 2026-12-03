@@ -1,5 +1,8 @@
 # Nhật ký thay đổi
 
+## 0.3.2
+- Sửa: danh sách văn bản bị cắt ở mức 50 trang × 100 văn bản mỗi trạng thái (văn bản cũ hơn ~tháng 9 bị thiếu). Thu thập hỏi iOffice theo từng tháng (`chiaThang`), giới hạn trang nâng lên 200; lần đầu chạy 0.3.2 đặt lại mốc quét (`phienBanQuet = 2`) để quét lại danh sách từ ngày bắt đầu.
+
 ## 0.3.1
 - Ô ngày dùng `input type="date"` (lịch bật ra) ở tab Tải văn bản, Báo cáo mới và Cài đặt; chuyển đổi yyyy-mm-dd ↔ dd/mm/yyyy (`src/ui/ngay.js`); Electron chạy với `--lang=vi` để lịch hiển thị kiểu Việt Nam.
 

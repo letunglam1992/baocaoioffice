@@ -25,6 +25,11 @@ class DieuPhoi {
     this.dangChay = true; this.yeuCauDung = false;
     const S = this.caiDat();
     const theoTaiKhoan = {};
+    // 0.3.2: bản trước bị cắt danh sách văn bản cũ (giới hạn số trang) → quét lại một lần từ ngày bắt đầu
+    if (this.store.data.phienBanQuet !== 2) {
+      for (const [, tk] of this.dsTaiKhoan()) tk.lastOkAt = null;
+      this.store.data.phienBanQuet = 2;
+    }
     let coLoi = false, conViec = false;
     try {
       for (const [id, tk] of this.dsTaiKhoan()) {

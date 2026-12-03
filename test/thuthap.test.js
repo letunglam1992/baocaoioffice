@@ -56,7 +56,7 @@ test('lượt thứ hai không tải lại', async () => {
 });
 
 test('hết phiên giữa lượt: không ok, giữ văn bản đã lấy', async () => {
-  const { r, kho } = await chay({ fake: { hetPhienSau: 5 } });
+  const { r, kho } = await chay({ fake: { hetPhienSau: 25 } }); // 22 lời gọi danh sách (11 tháng × đến/đi) + vài lời gọi văn bản
   assert.strictEqual(r.ok, false);
   assert.ok(r.loi.length >= 1);
   assert.ok(kho.thongKe().tong >= 1);
@@ -297,4 +297,22 @@ test('layChiTiet chế độ tải về: tải lại cả văn bản đã có n�
   assert.ok(!luu.some(x => x[0] === 'den:9'));
   assert.ok(io.taiVe.includes('f/3__hoso.zip'));
   assert.ok(kho.get('den:2').trang.some(t => /7 dự án/.test(t.text)), 'vẫn đọc chữ vào kho');
+});
+
+test('chiaThang: chia khoảng ngày theo tháng', () => {
+  const { chiaThang } = require('../src/thuthap');
+  assert.deepStrictEqual(chiaThang('15/01/2026', '10/03/2026'), [['15/01/2026', '31/01/2026'], ['01/02/2026', '28/02/2026'], ['01/03/2026', '10/03/2026']]);
+  assert.deepStrictEqual(chiaThang('05/11/2026', '20/11/2026'), [['05/11/2026', '20/11/2026']]);
+});
+
+test('quét danh sách hỏi iOffice theo từng tháng (tránh giới hạn số trang), gộp không trùng', async () => {
+  const io = await taoFakeIo();
+  const hoi = [];
+  io.listVanBanDen = async (a, b) => { hoi.push(['den', a, b]); return a === '01/02/2026' ? [{ ma_van_ban_den_kc: 1, ma_xu_ly_den: 1, so_ky_hieu: '1/X', trich_yeu: 'a', ngay_ban_hanh: '02/02/2026' }, { ma_van_ban_den_kc: 1, ma_xu_ly_den: 2 }] : a === '01/03/2026' ? [{ ma_van_ban_den_kc: 2, ma_xu_ly_den: 3, so_ky_hieu: '2/X', trich_yeu: 'b', ngay_ban_hanh: '02/03/2026' }] : []; };
+  io.listVanBanDiDaPhatHanh = async (a, b) => { hoi.push(['di', a, b]); return []; };
+  const kho = new Kho(tmp());
+  const r = await thuThap({ io, kho, taiKhoan: 'a', tuNgay: '15/01/2026', denNgay: '10/03/2026', tamDir: tmp(), chiDanhSach: true, log: () => {} });
+  assert.strictEqual(hoi.filter(h => h[0] === 'den').length, 3);
+  assert.strictEqual(hoi.filter(h => h[0] === 'di').length, 3);
+  assert.strictEqual(r.moi, 2);
 });

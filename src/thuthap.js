@@ -81,15 +81,22 @@ async function thuThap(o) {
 
   let ds = [];
   try {
-    dem(); const den = await io.listVanBanDen(tuNgay, denNgay);
+    // hỏi từng tháng: mỗi lần hỏi ít văn bản, không chạm giới hạn số trang của danh sách (lỗi 0.3.1: mất văn bản cũ)
     const daCo = new Set();
-    for (const x of den) {
-      const ma = String(x.ma_van_ban_den_kc);
-      if (daCo.has(ma)) continue; daCo.add(ma);
-      ds.push({ id: 'den:' + ma, chieu: 'den', x, ngay: parseNgay(fmtDate(x.ngay_nhan || x.ngay_den || x.ngay_ban_hanh)) || 0 });
+    for (const [a1, b1] of chiaThang(tuNgay, denNgay)) {
+      dem(); const den = await io.listVanBanDen(a1, b1);
+      for (const x of den) {
+        const id = 'den:' + x.ma_van_ban_den_kc;
+        if (daCo.has(id)) continue; daCo.add(id);
+        ds.push({ id, chieu: 'den', x, ngay: parseNgay(fmtDate(x.ngay_nhan || x.ngay_den || x.ngay_ban_hanh)) || 0 });
+      }
+      dem(); const di = await io.listVanBanDiDaPhatHanh(a1, b1);
+      for (const x of di) {
+        const id = 'di:' + x.ma_van_ban_di_kc;
+        if (daCo.has(id)) continue; daCo.add(id);
+        ds.push({ id, chieu: 'di', x, ngay: parseNgay(fmtDate(x.ngay_di || x.ngay_ban_hanh)) || 0 });
+      }
     }
-    dem(); const di = await io.listVanBanDiDaPhatHanh(tuNgay, denNgay);
-    for (const x of di) ds.push({ id: 'di:' + x.ma_van_ban_di_kc, chieu: 'di', x, ngay: parseNgay(fmtDate(x.ngay_di || x.ngay_ban_hanh)) || 0 });
   } catch (e) {
     return { ...kq, ok: false, loi: [{ so: '', msg: String(e.message || e) }] };
   }
@@ -98,6 +105,22 @@ async function thuThap(o) {
   // văn bản CHƯA có trong kho trước (mới nhất trước), văn bản cần thử lại tệp lỗi sau — một văn bản lỗi không chặn cả lượt
   ds.sort((a, b) => (kho.has(a.id) - kho.has(b.id)) || (b.ngay - a.ngay));
   return xuLyDs(ds, { ...o, kq, dem, het });
+}
+
+/** Chia [tuNgay, denNgay] (dd/mm/yyyy) thành các đoạn theo tháng dương lịch. */
+function chiaThang(tuNgay, denNgay) {
+  const p = s => { const [d, m, y] = s.split('/').map(Number); return [y, m, d]; };
+  const f = (y, m, d) => `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${y}`;
+  const [y1, m1, d1] = p(tuNgay), [y2, m2, d2] = p(denNgay);
+  const out = [];
+  let y = y1, m = m1, d = d1;
+  while (y < y2 || (y === y2 && m <= m2)) {
+    const cuoi = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const laCuoi = y === y2 && m === m2;
+    out.push([f(y, m, d), laCuoi ? f(y2, m2, d2) : f(y, m, cuoi)]);
+    d = 1; m++; if (m > 12) { m = 1; y++; }
+  }
+  return out;
 }
 
 const taoKq = () => ({ ok: true, moi: 0, capNhat: 0, tep: 0, loiTep: 0, loi: [], hetGioiHan: false, dung: false });
@@ -248,4 +271,4 @@ async function xuLyDs(ds, { io, kho, taiKhoan, tamDir, thuMucQuetVanBan, giuTep,
   return kq;
 }
 
-module.exports = { thuThap, layChiTiet, loiPhien, splitFiles, fileName, safeFileBase, fmtDate, laMat, laMatCT };
+module.exports = { thuThap, layChiTiet, chiaThang, loiPhien, splitFiles, fileName, safeFileBase, fmtDate, laMat, laMatCT };

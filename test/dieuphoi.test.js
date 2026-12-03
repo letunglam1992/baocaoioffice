@@ -10,7 +10,7 @@ const { DEFAULTS } = require('../src/constants');
 
 const NOW = Date.UTC(2026, 10, 23, 5, 0); // 12:00 VN 23/11/2026
 function moiTruong(thuThap, o = {}) {
-  const store = { data: { taiKhoan: { a: { ten: 'A' }, b: { ten: 'B', lastOkAt: '01/11/2026' } }, ...(o.data || {}) }, save() { this.luu = (this.luu || 0) + 1; } };
+  const store = { data: { taiKhoan: { a: { ten: 'A' }, b: { ten: 'B', lastOkAt: '01/11/2026' } }, phienBanQuet: 2, ...(o.data || {}) }, save() { this.luu = (this.luu || 0) + 1; } };
   const kho = o.kho || new Kho(fs.mkdtempSync(path.join(os.tmpdir(), 'dp-')));
   const thongBao = [];
   const dp = new DieuPhoi({ store, kho, taoIo: id => ({ id }), thuThap, now: () => NOW, log: () => {}, thongBao: m => thongBao.push(m), caiDat: () => ({ ...DEFAULTS }), tamDir: fs.mkdtempSync(path.join(os.tmpdir(), 'tam-')), ocrFn: o.ocrFn });
@@ -201,4 +201,15 @@ test('layNoiDung chuyển tùy chọn tải về (luuTep, taiLai) cho layChiTiet
   await dp.layNoiDung(['den:1'], { luuTep, taiLai: true });
   assert.strictEqual(o.luuTep, luuTep);
   assert.strictEqual(o.taiLai, true);
+});
+
+test('lần đầu chạy bản 0.3.2: quét lại danh sách từ ngày bắt đầu (bù phần bị cắt)', async () => {
+  const goi = [];
+  const { dp, store } = moiTruong(async o => { goi.push([o.taiKhoan, o.tuNgay]); return { ok: true, loi: [] }; }, { data: { phienBanQuet: undefined } });
+  await dp.chayLuot({ lyDo: 'lich' });
+  assert.deepStrictEqual(goi, [['a', '01/01/2025'], ['b', '01/01/2025']]);
+  assert.strictEqual(store.data.phienBanQuet, 2);
+  goi.length = 0;
+  await dp.chayLuot({ lyDo: 'lich' });
+  assert.deepStrictEqual(goi.map(g => g[1]), ['20/11/2026', '20/11/2026']);
 });
